@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لعبة كَلِم - نسخة الطباعة الكاملة</title>
+    <!-- استيراد خط عربي مناسب وواضح -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --card-width: 63mm;
+            --card-height: 88mm;
+            --color-red: #e74c3c;
+            --color-blue: #3498db;
+            --color-green: #2ecc71;
+            --color-yellow: #f1c40f;
+            --color-black: #2c3e50;
+            --border-radius: 8px;
+        }
+
+        body {
+            background-color: #f0f0f0;
+            font-family: 'Rubik', sans-serif;
+            margin: 0;
+            padding: 20px;
+            text-align: center;
+        }
+
+        /* حاوية الصفحة A4 */
+        .page {
+            width: 210mm;
+            height: 297mm;
+            background: white;
+            margin: 0 auto 20px auto;
+            padding: 10mm;
+            box-sizing: border-box;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 5mm; /* مسافة للقص */
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            page-break-after: always;
+        }
+
+        /* تصميم صفحة القواعد (تجاوز الشبكة) */
+        .rules-page {
+            display: block; /* إلغاء الشبكة */
+            text-align: right;
+            overflow: hidden;
+        }
+
+        .rules-content {
+            border: 2px solid #333;
+            height: 100%;
+            padding: 20px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .rules-header {
+            text-align: center;
+            border-bottom: 2px dashed #ccc;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+        }
+
+        .rules-section h3 {
+            background-color: var(--color-black);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 4px;
+            margin-bottom: 5px;
+            font-size: 1.1rem;
+        }
+
+        .rules-section ul {
+            padding-right: 20px;
+            margin: 5px 0;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .rules-section li {
+            margin-bottom: 4px;
+        }
+
+        .highlight {
+            color: var(--color-red);
+            font-weight: bold;
+        }
+
+        /* تصميم البطاقة */
+        .card {
+            width: var(--card-width);
+            height: var(--card-height);
+            border: 1px solid #ccc;
+            border-radius: var(--border-radius);
+            position: relative;
+            background: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            /* علامات القص */
+            outline: 1px dashed #ddd; 
+        }
+
+        /* الإطار الملون الداخلي */
+        .card-inner {
+            width: 88%;
+            height: 88%;
+            border: 3px solid currentColor;
+            border-radius: 6px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            background: white; /* لضمان عدم تلوين الخلفية بالكامل */
+        }
+
+        /* تصميم الظهر الموحد */
+        .card-back {
+            background-color: var(--color-black);
+            color: white;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: var(--border-radius);
+            background-image: radial-gradient(#34495e 15%, transparent 16%), radial-gradient(#34495e 15%, transparent 16%);
+            background-size: 20px 20px;
+            background-position: 0 0, 10px 10px;
+        }
+
+        .back-logo {
+            border: 2px solid white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 2rem;
+            background: var(--color-black);
+            z-index: 2;
+        }
+
+        /* الحرف الكبير في المنتصف */
+        .main-letter {
+            font-size: 4rem;
+            font-weight: 900;
+            z-index: 2;
+            position: relative;
+        }
+
+        /* الحرف الصغير في الزوايا */
+        .corner {
+            position: absolute;
+            font-size: 1.2rem;
+            font-weight: bold;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            line-height: 1;
+        }
+
+        .corner-tl { top: 5px; left: 5px; }
+        .corner-br { bottom: 5px; right: 5px; transform: rotate(180deg); }
+
+        /* خطوط الاتصال (Connection Guides) */
+        .connector-line {
+            position: absolute;
+            height: 4px;
+            background-color: #ddd;
+            top: 50%;
+            width: 100%;
+            z-index: 1;
+            transform: translateY(-50%);
+        }
+
+        /* إذا كان الحرف لا يتصل من اليسار (مثل الألف) */
+        .no-left .connector-line {
+            background: linear-gradient(to left, transparent 50%, #ddd 50%);
+        }
+        /* إذا كان الحرف لا يتصل من اليمين (نادر جداً في العربية ولكن موجود كخيار) */
+        .no-right .connector-line {
+            background: linear-gradient(to right, transparent 50%, #ddd 50%);
+        }
+
+        /* الألوان */
+        .red { color: var(--color-red); }
+        .blue { color: var(--color-blue); }
+        .green { color: var(--color-green); }
+        .yellow { color: var(--color-yellow); }
+        .wild { 
+            color: transparent; 
+            background: linear-gradient(45deg, var(--color-red), var(--color-blue), var(--color-yellow), var(--color-green));
+            -webkit-background-clip: text;
+            border-color: var(--color-black) !important;
+        }
+        .wild-border { border-color: var(--color-black); }
+
+        /* بطاقات الأكشن */
+        .action-icon {
+            font-size: 2.5rem;
+        }
+        
+        .helper-text {
+            font-size: 0.8rem;
+            margin-top: 5px;
+            color: #666;
+        }
+
+        /* إعدادات الطباعة */
+        @media print {
+            body { 
+                background: none; 
+                margin: 0;
+                padding: 0;
+            }
+            .page {
+                box-shadow: none;
+                margin: 0;
+                width: 100%;
+                height: 100%;
+            }
+            /* إجبار المتصفح على طباعة الألوان والخلفيات */
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .no-print { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="no-print">
+        <h1>لعبة "كَلِم" - الحزمة الكاملة + القواعد</h1>
+        <p>اضغط Ctrl+P للطباعة. تأكد من تفعيل خيار (Background Graphics).</p>
+        <p style="color: red; font-weight: bold;">تعليمات الطباعة: اطبع الصفحات 1-4 (وجه)، ثم اقلب الورق واطبع الصفحة 5 (ظهر). الصفحة 6 هي القواعد.</p>
+    </div>
+
+    <!-- ================= الصفحة 1: أحرف شائعة + أكشن ================= -->
+    <div class="page">
+        <div class="card"><div class="card-inner red no-left"><div class="corner corner-tl">ا</div><div class="connector-line"></div><div class="main-letter">ا</div><div class="corner corner-br">ا</div></div></div>
+        <div class="card"><div class="card-inner blue"><div class="corner corner-tl">ب</div><div class="connector-line"></div><div class="main-letter">بـ</div><div class="corner corner-br">ب</div></div></div>
+        <div class="card"><div class="card-inner yellow"><div class="corner corner-tl">م</div><div class="connector-line"></div><div class="main-letter">مـ</div><div class="corner corner-br">م</div></div></div>
+        <div class="card"><div class="card-inner green no-left"><div class="corner corner-tl">ر</div><div class="connector-line"></div><div class="main-letter">ر</div><div class="corner corner-br">ر</div></div></div>
+        <div class="card"><div class="card-inner red"><div class="corner corner-tl">س</div><div class="connector-line"></div><div class="main-letter">سـ</div><div class="corner corner-br">س</div></div></div>
+        <!-- Action Cards P1 -->
+        <div class="card"><div class="card-inner blue"><div class="corner corner-tl">🚫</div><div class="main-letter action-icon">قف</div><div class="helper-text">تجاوز الدور</div><div class="corner corner-br">🚫</div></div></div>
+        <div class="card"><div class="card-inner green"><div class="corner corner-tl">+2</div><div class="main-letter action-icon">+٢</div><div class="helper-text">اسحب ورقتين</div><div class="corner corner-br">+2</div></div></div>
+        <div class="card"><div class="card-inner yellow"><div class="corner corner-tl">⟲</div><div class="main-letter action-icon">⟲</div><div class="helper-text">عكس الاتجاه</div><div class="corner corner-br">⟲</div></div></div>
+        <div class="card"><div class="card-inner wild-border"><div class="corner corner-tl wild">★</div><div class="main-letter wild">؟</div><div class="helper-text">أي حرف</div><div class="corner corner-br wild">★</div></div></div>
+    </div>
+
+    <!-- ================= الصفحة 2: أحرف متوسطة ================= -->
+    <div class="page">
+        <div class="card"><div class="card-inner blue"><div class="corner corner-tl">ل</div><div class="connector-line"></div><div class="main-letter">لـ</div><div class="corner corner-br">ل</div></div></div>
+        <div class="card"><div class="card-inner red"><div class="corner corner-tl">ع</div><div class="connector-line"></div><div class="main-letter">عـ</div><div class="corner corner-br">ع</div></div></div>
+        <div class="card"><div class="card-inner green"><div class="corner corner-tl">هـ</div><div class="connector-line"></div><div class="main-letter">هـ</div><div class="corner corner-br">هـ</div></div></div>
+        <div class="card"><div class="card-inner yellow"><div class="corner corner-tl">ن</div><div class="connector-line"></div><div class="main-letter">نـ</div><div class="corner corner-br">ن</div></div></div>
+        <div class="card"><div class="card-inner blue"><div class="corner corner-tl">ي</div><div class="connector-line"></div><div class="main-letter">يـ</div><div class="corner corner-br">ي</div></div></div>
+        <div class="card"><div class="card-inner red"><div class="corner corner-tl">ك</div><div class="connector-line"></div><div class="main-letter">كـ</div><div class="corner corner-br">ك</div></div></div>
+        <div class="card"><div class="card-inner green no-left"><div class="corner corner-tl">و</div><div class="connector-line"></div><div class="main-letter">و</div><div class="corner corner-br">و</div></div></div>
+        <div class="card"><div class="card-inner yellow no-left"><div class="corner corner-tl">د</div><div class="connector-line"></div><div class="main-letter">د</div><div class="corner corner-br">د</div></div></div>
+        <div class="card"><div class="card-inner blue"><div class="corner corner-tl">ت</div><div class="connector-line"></div><div class="main-letter">تـ</div><div class="corner corner-br">ت</div></div></div>
+    </div>
+
+    <!-- ================= الصفحة 3: باقي الأحرف (المجموعة الأولى) ================= -->
+    <div class="page">
+        <!-- ث (أصفر) -->
+        <div class="card"><div class="card-inner yellow"><div class="corner corner-tl">ث</div><div class="connector-line"></div><div class="main-letter">ثـ</div><div class="corner corner-br">ث</div></div></div>
+        <!-- ج (أحمر) -->
+        <div class="card"><div class="card-inner red"><div class="corner corner-tl">ج</div><div class="connector-line"></div><div class="main-letter">جـ</div><div class="corner corner-br">ج</div></div></div>
+        <!-- ح (أخضر) -->
+        <div class="card"><div class="card-inner green"><div class="corner corner-tl">ح</div><div class="connector-line"></div><div class="main-letter">حـ</div><div class="corner corner-br">ح</div></div></div>
+        <!-- خ (أزرق) -->
+        <div class="card"><div class="card-inner blue"><div class="corner corner-tl">خ</div><div class="connector-line"></div><div class="main-letter">خـ</div><div class="corner corner-br">خ</div></div></div>
+        <!-- ذ (أحمر - لا يتصل يسار) -->
+        <div class="card"><div class="card-inner red no-left"><div class="corner corner-tl">ذ</div><div class="connector-line"></div><div class="main-letter">ذ</div><div class="corner corner-br">ذ</div></div></div>
+        <!-- ز (أخضر - لا يتصل يسار) -->
+        <div class="card"><div class="card-inner green no-left"><div class="corner corner-tl">ز</div><div class="connector-line"></div><div class="main-letter">ز</div><div class="corner corner-br">ز</div></div></div>
+        <!-- ش (أصفر) -->
+        <div class="card"><div class="card-inner yellow"><div class="corner corner-tl">ش</div><div class="connector-line"></div><div class="main-letter">شـ</div><div class="corner corner-br">ش</div></div></div>
+        <!-- ص (أزرق) -->
+        <div class="card"><div class="card-inner blue"><div class="corner corner-tl">ص</div><div class="connector-line"></div><div class="main-letter">صـ</div><div class="corner corner-br">ص</div></div></div>
+        <!-- ض (أحمر) -->
+        <div class="card"><div class="card-inner red"><div class="corner corner-tl">ض</div><div class="connector-line"></div><div class="main-letter">ضـ</div><div class="corner corner-br">ض</div></div></div>
+    </div>
+
+    <!-- ================= الصفحة 4: باقي الأحرف + إضافات ================= -->
+    <div class="page">
+        <!-- ط (أخضر) -->
+        <div class="card"><div class="card-inner green"><div class="corner corner-tl">ط</div><div class="connector-line"></div><div class="main-letter">طـ</div><div class="corner corner-br">ط</div></div></div>
+        <!-- ظ (أصفر) -->
+        <div class="card"><div class="card-inner yellow"><div class="corner corner-tl">ظ</div><div class="connector-line"></div><div class="main-letter">ظـ</div><div class="corner corner-br">ظ</div></div></div>
+        <!-- غ (أزرق) -->
+        <div class="card"><div class="card-inner blue"><div class="corner corner-tl">غ</div><div class="connector-line"></div><div class="main-letter">غـ</div><div class="corner corner-br">غ</div></div></div>
+        <!-- ف (أحمر) -->
+        <div class="card"><div class="card-inner red"><div class="corner corner-tl">ف</div><div class="connector-line"></div><div class="main-letter">فـ</div><div class="corner corner-br">ف</div></div></div>
+        <!-- ق (أخضر) -->
+        <div class="card"><div class="card-inner green"><div class="corner corner-tl">ق</div><div class="connector-line"></div><div class="main-letter">قـ</div><div class="corner corner-br">ق</div></div></div>
+        
+        <!-- إضافات لملء الصفحة -->
+        <!-- جوكر إضافي -->
+        <div class="card"><div class="card-inner wild-border"><div class="corner corner-tl wild">★</div><div class="main-letter wild">؟</div><div class="helper-text">أي حرف</div><div class="corner corner-br wild">★</div></div></div>
+        <!-- تكرار الألف (مهم جداً) -->
+        <div class="card"><div class="card-inner blue no-left"><div class="corner corner-tl">ا</div><div class="connector-line"></div><div class="main-letter">ا</div><div class="corner corner-br">ا</div></div></div>
+        <!-- تكرار اللام (مهم جداً) -->
+        <div class="card"><div class="card-inner red"><div class="corner corner-tl">ل</div><div class="connector-line"></div><div class="main-letter">لـ</div><div class="corner corner-br">ل</div></div></div>
+         <!-- بطاقة أكشن: اسحب 2 (أحمر) -->
+         <div class="card"><div class="card-inner red"><div class="corner corner-tl">+2</div><div class="main-letter action-icon">+٢</div><div class="helper-text">اسحب ورقتين</div><div class="corner corner-br">+2</div></div></div>
+    </div>
+
+    <!-- ================= الصفحة 5: الخلفية الموحدة (The Back) ================= -->
+    <div class="page">
+        <!-- يتم تكرار هذا التصميم 9 مرات ليكون خلفية لجميع البطاقات -->
+        <div class="card"><div class="card-back"><div class="back-logo">كَلِم</div></div></div>
+        <div class="card"><div class="card-back"><div class="back-logo">كَلِم</div></div></div>
+        <div class="card"><div class="card-back"><div class="back-logo">كَلِم</div></div></div>
+        <div class="card"><div class="card-back"><div class="back-logo">كَلِم</div></div></div>
+        <div class="card"><div class="card-back"><div class="back-logo">كَلِم</div></div></div>
+        <div class="card"><div class="card-back"><div class="back-logo">كَلِم</div></div></div>
+        <div class="card"><div class="card-back"><div class="back-logo">كَلِم</div></div></div>
+        <div class="card"><div class="card-back"><div class="back-logo">كَلِم</div></div></div>
+        <div class="card"><div class="card-back"><div class="back-logo">كَلِم</div></div></div>
+    </div>
+
+    <!-- ================= الصفحة 6: قواعد اللعب (جديدة) ================= -->
+    <div class="page rules-page">
+        <div class="rules-content">
+            <div class="rules-header">
+                <h2>📜 قواعد لعبة "كَلِم" (Kalem Rules)</h2>
+            </div>
+
+            <div class="rules-section">
+                <h3>🎯 الهدف من اللعبة</h3>
+                <p>أن تكون أول لاعب يتخلص من جميع أوراقه. الفوز يعتمد على الذكاء اللغوي وسرعة البديهة!</p>
+            </div>
+
+            <div class="rules-section">
+                <h3>🃏 التحضير (Setup)</h3>
+                <ul>
+                    <li>تُخلط الأوراق جيداً ويوزع <strong>7 أوراق</strong> لكل لاعب.</li>
+                    <li>توضع بقية الأوراق مقلوبة في المنتصف (كومة السحب).</li>
+                    <li>تقلب الورقة العليا من كومة السحب لتبدأ اللعب (كومة اللعب).</li>
+                </ul>
+            </div>
+
+            <div class="rules-section">
+                <h3>🎮 طريقة اللعب (في دورك)</h3>
+                <p>عندما يأتي دورك، يجب أن تلعب ورقة واحدة (أو مجموعة) فوق الورقة المكشوفة، وذلك وفقاً لأحد الخيارات التالية:</p>
+                <ul>
+                    <li><strong>1. تطابق اللون:</strong> العب ورقة لها <span class="highlight">نفس اللون</span> الموجود على الطاولة (بغض النظر عن الحرف).</li>
+                    <li><strong>2. تطابق الحرف:</strong> العب ورقة تحمل <span class="highlight">نفس الحرف</span> (بغض النظر عن اللون).</li>
+                    <li><strong>3. 🔥 حركة "كَلِم" (الكومبو):</strong> هذه هي الحركة المميزة! يمكنك التخلص من <strong>أكثر من ورقة</strong> دفعة واحدة إذا شكلت كلمة مفيدة (مثل: "بحر").
+                        <ul>
+                            <li>يجب أن تكون الورقة الأولى في الكلمة مطابقة للورقة على الطاولة (لوناً أو حرفاً).</li>
+                            <li>باقي حروف الكلمة توضع فوقها فوراً.</li>
+                            <li>يجب أن تكون الكلمة صحيحة لغوياً وتتكون من حرفين على الأقل.</li>
+                        </ul>
+                    </li>
+                    <li><strong>4. استخدام بطاقة أكشن:</strong> (انظر الأسفل).</li>
+                </ul>
+                <p>⛔ <strong>إذا لم تستطع اللعب:</strong> اسحب ورقة واحدة من الكومة. إذا كانت صالحة للعب يمكنك لعبها فوراً، وإلا ينتقل الدور للاعب التالي.</p>
+            </div>
+
+            <div class="rules-section">
+                <h3>⚡ بطاقات الأكشن (المساعدة)</h3>
+                <ul>
+                    <li><strong>🚫 قف (Skip):</strong> تمنع اللاعب التالي من اللعب (يخسر دوره).</li>
+                    <li><strong>⟲ اعكس (Reverse):</strong> تعكس اتجاه اللعب (من اليمين لليسار والعكس).</li>
+                    <li><strong>+2 اسحب (Draw 2):</strong> تجبر اللاعب التالي على سحب ورقتين ويخسر دوره (إلا إذا رد ببطاقة +2 أخرى).</li>
+                    <li><strong>★ الجوكر (Wild):</strong> يمكن لعبها فوق أي ورقة لتغيير اللون المطلوب. إذا استخدمتها لتكوين كلمة، تحل محل أي حرف تريده.</li>
+                </ul>
+            </div>
+
+            <div class="rules-section">
+                <h3>🏆 إنهاء اللعبة</h3>
+                <p>عندما تتبقى لديك ورقة واحدة، يجب أن تصرخ <strong>"كَلِم!"</strong>. إذا نسيت وكشفك أحد اللاعبين، يجب عليك سحب ورقتين عقاباً. الفائز هو من يفرغ يده أولاً.</p>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
